@@ -9,7 +9,8 @@ const __dirname = path.dirname(__filename);
 
 // multer setup for uploads
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, path.join(__dirname, "../uploads")),
+  destination: (req, file, cb) =>
+    cb(null, path.join(__dirname, "../uploads/competitions")),
   filename: (req, file, cb) => cb(null, `${Date.now()}-${file.originalname}`),
 });
 export const upload = multer({ storage });
@@ -76,10 +77,16 @@ export async function createCompetition(req, res, next) {
 export async function listCompetitions(req, res, next) {
   try {
     const q = req.query.q || "";
+    const status = req.query.status; // 👈 new optional status filter
     const page = Math.max(1, Number(req.query.page || 1));
     const limit = Math.min(24, Number(req.query.limit || 12));
     const skip = (page - 1) * limit;
-    const filter = q ? { title: { $regex: q, $options: "i" } } : {};
+
+    // build filter
+    const filter = {};
+    if (q) filter.title = { $regex: q, $options: "i" };
+    if (status) filter.status = status; // 👈 apply only if provided
+
     const items = await Competition.find(filter)
       .skip(skip)
       .limit(limit)
