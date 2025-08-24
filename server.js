@@ -17,6 +17,7 @@ import dashboardRoutes from "./routes/dashboard.js";
 import faqRoutes from "./routes/faq.js";
 import contactRoutes from "./routes/contact.js";
 import winnerRoutes from "./routes/winner.js";
+import userDashboard from "./routes/userDashboard.js";
 
 import { errorHandler, notFound } from "./middlewares/errorHandler.js";
 
@@ -53,6 +54,7 @@ app.use("/api/competitions/extra", competitionExtraRoutes);
 app.use("/api/faqs", faqRoutes);
 app.use("/api/contact", contactRoutes);
 app.use("/api/winners", winnerRoutes);
+app.use("/api/userDashboard", userDashboard);
 
 // health
 app.get("/health", (req, res) => res.json({ ok: true }));

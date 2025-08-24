@@ -152,11 +152,18 @@ export async function createStripeSession(req, res, next) {
       return res.status(404).json({ message: "Competition not found" });
 
     // compute server-side pricing (do not trust front-end totals)
-    const vipIndex = selection.mode === "vip" ? selection.vipIndex : null;
+    const vipIndex =
+      selection.mode === "vip" ? Number(selection.vipIndex) ?? null : null;
+
     const qty =
-      selection.mode === "vip" && vipIndex != null
-        ? Number(comp.vipPacks?.[vipIndex]?.tickets || 0)
+      selection.mode === "vip"
+        ? Number(
+            selection.vipPack?.tickets ??
+              comp.vipPacks?.[vipIndex ?? 0]?.tickets ??
+              1
+          )
         : Number(selection.manualQty || 1);
+
     const unitPrice = Number(comp.entryPrice || 0);
     const total = unitPrice * qty;
 
@@ -179,6 +186,7 @@ export async function createStripeSession(req, res, next) {
         competitionId: String(comp._id),
         quantity: String(qty),
         unitPrice: String(unitPrice),
+        vipIndex: vipIndex != null ? String(vipIndex) : "",
       },
       success_url: `${
         process.env.SERVER_BASE_URL || `${req.protocol}://${req.get("host")}`
